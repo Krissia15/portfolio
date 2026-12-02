@@ -1,0 +1,58 @@
+﻿
+@model portfolio.Models.Course
+
+@{
+    ViewData["Title"] = "Add Course";
+}
+
+<div class="container mt-5">
+    <h1>Add New Course</h1>
+    <p class="text-muted">Enter the details of your new course.</p>
+
+    <div class="card shadow-sm p-4">
+        <form asp-action="Create" method="post">
+
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label">
+                    Course Code
+                </label>
+                <input asp-for="Code" class="form-control"
+                       placeholder="Example: WEB101" />
+                <span asp-validation-for="Code"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">
+                    Course Title
+                </label>
+                <input asp-for="Title" class="form-control"
+                       placeholder="Enter course title" />
+                <span asp-validation-for="Title"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">
+                    Description
+                </label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Enter course description"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Course
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,476 @@
+﻿@model IEnumerable<portfolio.Models.Project>
+
+@{
+    ViewData["Title"] = "My Projects";
+
+    var projectImages =
+        ViewBag.Images as Dictionary<long, List<portfolio.Models.ProjectImage>>;
+}
+
+<style>
+    .projects-page {
+        background: #F7F3ED;
+        min-height: 100vh;
+        padding: 65px 0 90px;
+        color: #302B26;
+    }
+
+    .projects-header {
+        margin-bottom: 55px;
+    }
+
+    .projects-label {
+        color: #A68B73;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 3px;
+    }
+
+    .projects-title {
+        font-family: Georgia, serif;
+        font-size: clamp(38px, 5vw, 58px);
+        color: #302B26;
+    }
+
+    .projects-subtitle {
+        color: #776D63;
+        max-width: 550px;
+        line-height: 1.8;
+    }
+
+    .project-card {
+        background: #EFE8DE;
+        border: 1px solid #E5DACE;
+        border-radius: 18px;
+        height: 100%;
+        overflow: hidden;
+        transition: transform .3s, box-shadow .3s;
+    }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(48, 43, 38, .09);
+        }
+
+    .project-card-content {
+        padding: 28px;
+    }
+
+    .project-number {
+        color: #A68B73;
+        font-size: 11px;
+        letter-spacing: 2.5px;
+        font-weight: 600;
+    }
+
+    .project-name {
+        font-family: Georgia, serif;
+        font-size: 29px;
+        color: #302B26;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .project-description {
+        color: #776D63;
+        line-height: 1.8;
+        min-height: 48px;
+    }
+
+    .gallery-heading {
+        color: #806B58;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin: 25px 0 12px;
+    }
+
+    .project-gallery {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .gallery-item {
+        background: #E8DED2;
+        border-radius: 12px;
+        padding: 8px;
+        min-width: 0;
+    }
+
+    .project-image {
+        width: 100%;
+        height: 175px;
+        object-fit: cover;
+        display: block;
+        border-radius: 8px;
+        background: #E8DED2;
+    }
+
+    .image-fallback {
+        height: 175px;
+        background: #E8DED2;
+        border-radius: 8px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: #806B58;
+        font-family: Georgia, serif;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .image-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+    }
+
+    .btn-project {
+        background: #806B58;
+        color: white;
+        border: 1px solid #806B58;
+        border-radius: 25px;
+        padding: 11px 23px;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 13px;
+        transition: .3s;
+    }
+
+        .btn-project:hover {
+            background: #5E4D3E;
+            border-color: #5E4D3E;
+            color: white;
+        }
+
+    .btn-project-outline {
+        border: 1px solid #806B58;
+        color: #806B58;
+        background: transparent;
+        border-radius: 25px;
+        padding: 7px 13px;
+        text-decoration: none;
+        font-size: 11px;
+        display: inline-block;
+        transition: .3s;
+    }
+
+        .btn-project-outline:hover {
+            background: #806B58;
+            color: white;
+        }
+
+    .btn-project-delete {
+        border: 1px solid #A45D50;
+        color: #A45D50;
+        background: transparent;
+        border-radius: 25px;
+        padding: 7px 13px;
+        font-size: 11px;
+        transition: .3s;
+    }
+
+        .btn-project-delete:hover {
+            background: #A45D50;
+            color: white;
+        }
+
+    .add-image-button {
+        margin-top: 15px;
+    }
+
+    .project-divider {
+        border-color: #D9CBBE;
+        opacity: 1;
+        margin: 25px 0;
+    }
+
+    .project-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .project-image-placeholder {
+        min-height: 190px;
+        background: #E8DED2;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #806B58;
+        font-family: Georgia, serif;
+        font-size: 21px;
+        font-style: italic;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .empty-projects {
+        background: #EFE8DE;
+        border: 1px dashed #C8B8A7;
+        border-radius: 18px;
+        padding: 60px 20px;
+        text-align: center;
+        color: #776D63;
+    }
+
+    @@media (max-width: 575px) {
+        .projects-page {
+            padding: 40px 0 60px;
+        }
+
+        .project-card-content {
+            padding: 20px;
+        }
+
+        .project-name {
+            font-size: 25px;
+        }
+
+        .project-image {
+            height: 145px;
+        }
+    }
+</style>
+
+<div class="projects-page">
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="projects-header d-flex flex-wrap justify-content-between align-items-center gap-4">
+
+            <div>
+                <p class="projects-label mb-3">
+                    MY CREATIVE COLLECTION
+                </p>
+
+                <h1 class="projects-title mb-3">
+                    My Projects
+                </h1>
+
+                <p class="projects-subtitle mb-0">
+                    A collection of my creative work, designs, and multimedia projects.
+                    Each project represents an idea brought to life.
+                </p>
+            </div>
+
+            @if (User.IsInRole("Editor"))
+            {
+                <a asp-action="Create" class="btn-project">
+                    + Add New Project
+                </a>
+            }
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+                @TempData["SuccessMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+            </div>
+        }
+
+        <!-- ERROR MESSAGE -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+                @TempData["ErrorMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+            </div>
+        }
+
+        <!-- PROJECTS -->
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+
+                @{
+                    var projectNumber = 1;
+                }
+
+                @foreach (var project in Model)
+                {
+                    <div class="col-12 col-lg-6">
+
+                        <div class="project-card">
+
+                            <div class="project-card-content">
+
+                                <p class="project-number mb-0">
+                                    PROJECT @projectNumber.ToString("00")
+                                </p>
+
+                                <h3 class="project-name">
+                                    @project.Title
+                                </h3>
+
+                                <p class="project-description">
+                                    @project.Description
+                                </p>
+
+                                <!-- IMAGE GALLERY -->
+                                @if (projectImages != null &&
+                                     projectImages.TryGetValue(project.ProjectId, out var images) &&
+                                     images != null &&
+                                     images.Any())
+                                {
+                                    <p class="gallery-heading">
+                                        PROJECT GALLERY
+                                    </p>
+
+                                    <div class="project-gallery">
+
+                                        @foreach (var image in images)
+                                        {
+                                            <div class="gallery-item">
+
+                                                <img src="@image.ImageUrl"
+                                                     class="project-image"
+                                                     alt="@project.Title"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+                                                <div class="image-fallback">
+                                                    Image unavailable
+                                                </div>
+
+                                                @if (User.IsInRole("Editor"))
+                                                {
+                                                    <div class="image-actions">
+
+                                                        <a asp-action="EditImage"
+                                                           asp-route-id="@project.ProjectId"
+                                                           asp-route-imageUrl="@image.ImageUrl"
+                                                           class="btn-project-outline">
+                                                            Edit
+                                                        </a>
+
+                                                        <form asp-action="DeleteImage"
+                                                              method="post"
+                                                              onsubmit="return confirm('Are you sure you want to delete this image?');">
+
+                                                            @Html.AntiForgeryToken()
+
+                                                            <input type="hidden"
+                                                                   name="projectId"
+                                                                   value="@image.ProjectId" />
+
+                                                            <input type="hidden"
+                                                                   name="imageUrl"
+                                                                   value="@image.ImageUrl" />
+
+                                                            <button type="submit"
+                                                                    class="btn-project-delete">
+                                                                Delete
+                                                            </button>
+                                                        </form>
+
+                                                    </div>
+                                                }
+
+                                            </div>
+                                        }
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="project-image-placeholder">
+                                        Creative Work
+                                    </div>
+                                }
+
+                                <!-- ADD IMAGE -->
+                                @if (User.IsInRole("Editor"))
+                                {
+                                    <a asp-action="AddImage"
+                                       asp-route-id="@project.ProjectId"
+                                       class="btn-project-outline add-image-button">
+                                        + Add Image
+                                    </a>
+                                }
+
+                                <!-- VIDEO -->
+                                @if (!string.IsNullOrWhiteSpace(project.VideoUrl))
+                                {
+                                    <hr class="project-divider" />
+
+                                    <a href="@project.VideoUrl"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="btn-project">
+                                        Watch Video
+                                    </a>
+                                }
+
+                                <!-- PROJECT MANAGEMENT -->
+                                @if (User.IsInRole("Editor"))
+                                {
+                                    <hr class="project-divider" />
+
+                                    <div class="project-actions">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@project.ProjectId"
+                                           class="btn-project-outline">
+                                            Edit Project
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@project.ProjectId"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this project?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn-project-delete">
+                                                Delete Project
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    projectNumber++;
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="empty-projects">
+
+                <h3 class="mb-3" style="font-family: Georgia, serif;">
+                    No projects yet
+                </h3>
+
+                <p class="mb-0">
+                    Your creative projects will appear here once they are added.
+                </p>
+
+            </div>
+        }
+
+    </div>
+</div>

@@ -1,0 +1,46 @@
+﻿@model portfolio.Models.ProjectImage
+
+@{
+    ViewData["Title"] = "Edit Project Image";
+}
+
+<h1>Edit Project Image</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="EditImage" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="projectId"
+                   value="@Model.ProjectId" />
+
+            <input type="hidden"
+                   name="oldImageUrl"
+                   value="@Model.ImageUrl" />
+
+            <div class="form-group mb-3">
+                <label class="control-label">
+                    New Image URL
+                </label>
+
+                <input name="newImageUrl"
+                       class="form-control"
+                       type="url"
+                       required
+                       value="@Model.ImageUrl"
+                       placeholder="https://example.com/new-image.jpg" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>

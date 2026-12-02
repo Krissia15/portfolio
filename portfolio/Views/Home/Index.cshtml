@@ -1,0 +1,345 @@
+﻿
+@{
+    ViewData["Title"] = "Home";
+}
+
+<style>
+    body {
+        background-color: #F7F3ED;
+    }
+
+    .portfolio-home {
+        color: #302B26;
+    }
+
+    .hero-section {
+        min-height: 560px;
+        display: flex;
+        align-items: center;
+        padding: 80px 0;
+    }
+
+    .hero-label {
+        color: #9B8069;
+        letter-spacing: 3px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .hero-title {
+        font-family: Georgia, serif;
+        font-size: clamp(42px, 6vw, 76px);
+        line-height: 1.12;
+        color: #302B26;
+    }
+
+    .hero-title span {
+        color: #A68B73;
+        font-style: italic;
+    }
+
+    .hero-description {
+        color: #776D63;
+        max-width: 480px;
+        line-height: 1.9;
+    }
+
+    .btn-portfolio {
+        background-color: #806B58;
+        color: white;
+        border-radius: 30px;
+        padding: 13px 28px;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.3s;
+    }
+
+    .btn-portfolio:hover {
+        background-color: #5E4D3E;
+        color: white;
+    }
+
+    .btn-outline-portfolio {
+        border: 1px solid #806B58;
+        color: #806B58;
+        border-radius: 30px;
+        padding: 12px 28px;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.3s;
+    }
+
+    .btn-outline-portfolio:hover {
+        background-color: #806B58;
+        color: white;
+    }
+
+    .hero-art {
+        background-color: #E8DED2;
+        min-height: 390px;
+        border-radius: 48% 48% 12px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-art-inner {
+        width: 72%;
+        height: 72%;
+        border: 1px solid rgba(128, 107, 88, 0.45);
+        border-radius: 48% 48% 10px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background-color: #F7F3ED;
+    }
+
+    .hero-art-inner span {
+        font-family: Georgia, serif;
+        font-size: 64px;
+        color: #806B58;
+        font-style: italic;
+    }
+
+    .section-label {
+        color: #A68B73;
+        letter-spacing: 3px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .section-title {
+        font-family: Georgia, serif;
+        font-size: clamp(30px, 4vw, 44px);
+    }
+
+    .info-card {
+        background-color: #EFE8DE;
+        border: none;
+        border-radius: 12px;
+        padding: 30px;
+        height: 100%;
+        transition: transform 0.3s;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .info-card h4 {
+        font-family: Georgia, serif;
+    }
+
+    .about-section {
+        background-color: #EAE1D6;
+        border-radius: 14px;
+        padding: 55px;
+    }
+
+    .portfolio-footer {
+        border-top: 1px solid #DED3C6;
+        color: #776D63;
+        padding: 25px 0;
+    }
+
+    @@media (max-width: 768px) {
+        .hero-section {
+            padding: 55px 0;
+        }
+
+        .hero-art {
+            min-height: 300px;
+            margin-top: 35px;
+        }
+
+        .about-section {
+            padding: 30px;
+        }
+    }
+</style>
+
+<div class="portfolio-home">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-7">
+
+                    <p class="hero-label mb-4">
+                        WELCOME TO MY CREATIVE SPACE
+                    </p>
+
+                    <h1 class="hero-title mb-4">
+                        Designing ideas<br />
+                        into <span>beautiful</span><br />
+                        experiences.
+                    </h1>
+
+                    <p class="hero-description mb-4">
+                        A collection of my creative work, projects,
+                        and learning experiences in design and multimedia.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3">
+
+                        <a asp-controller="Projects"
+                           asp-action="Index"
+                           class="btn-portfolio">
+                            Explore My Work
+                        </a>
+
+                        <a asp-controller="Courses"
+                           asp-action="Index"
+                           class="btn-outline-portfolio">
+                            View My Courses
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="hero-art">
+
+                        <div class="hero-art-inner">
+                            <div>
+                                <span>Creative</span>
+                                <p class="hero-label mt-2 mb-0">
+                                    DESIGN • CREATE • INSPIRE
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="container mb-5">
+        <div class="about-section">
+
+            <p class="section-label mb-3">
+                A LITTLE INTRODUCTION
+            </p>
+
+            <h2 class="section-title mb-4">
+                Creativity starts with an idea.
+            </h2>
+
+            <p class="hero-description mb-0">
+                This portfolio showcases my academic journey,
+                creative projects, and experiences in multimedia.
+                Each project represents an opportunity to learn,
+                experiment, and bring ideas to life.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- EXPLORE SECTION -->
+    <section class="container py-5 mb-5">
+
+        <div class="text-center mb-5">
+
+            <p class="section-label">
+                EXPLORE MY PORTFOLIO
+            </p>
+
+            <h2 class="section-title">
+                What you'll find here
+            </h2>
+
+            <p class="hero-description mx-auto">
+                Discover my learning journey and creative work.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <div class="info-card">
+
+                    <p class="section-label">
+                        01 / LEARNING
+                    </p>
+
+                    <h4 class="mb-3">
+                        My Courses
+                    </h4>
+
+                    <p class="hero-description">
+                        Explore the courses and subjects
+                        that have helped develop my skills.
+                    </p>
+
+                    <a asp-controller="Courses"
+                       asp-action="Index"
+                       class="btn-outline-portfolio mt-2">
+                        Explore Courses →
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="info-card">
+
+                    <p class="section-label">
+                        02 / CREATIVE WORK
+                    </p>
+
+                    <h4 class="mb-3">
+                        My Projects
+                    </h4>
+
+                    <p class="hero-description">
+                        Take a look at my creative projects,
+                        designs, and multimedia work.
+                    </p>
+
+                    <a asp-controller="Projects"
+                       asp-action="Index"
+                       class="btn-outline-portfolio mt-2">
+                        Explore Projects →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="portfolio-footer">
+
+        <div class="container text-center">
+
+            <p class="mb-1">
+                Made with creativity and passion.
+            </p>
+
+            <small>
+                © @DateTime.Now.Year My Creative Portfolio
+            </small>
+
+        </div>
+
+    </footer>
+
+</div>
