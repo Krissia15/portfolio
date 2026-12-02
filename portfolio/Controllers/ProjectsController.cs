@@ -27,7 +27,31 @@ namespace portfolio.Controllers
             _logger = logger;
         }
 
-        // READ: Display all projects and their images - PUBLIC
+        // VALIDATE EXTERNAL URLS AND LOCAL IMAGE PATHS
+        private static bool IsValidImageLocation(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            // Local images inside wwwroot/images
+            if (Regex.IsMatch(
+                value,
+                @"(?i)^/images/[A-Za-z0-9._-]+\.(png|jpe?g|webp|gif)$"))
+            {
+                return true;
+            }
+
+            // External HTTP or HTTPS image URLs
+            return Regex.IsMatch(value, @"(?i)^https?://\S+$")
+                && Uri.TryCreate(
+                    value,
+                    UriKind.Absolute,
+                    out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp ||
+                    uri.Scheme == Uri.UriSchemeHttps);
+        }
+
+        // READ: DISPLAY ALL PROJECTS AND IMAGES - PUBLIC
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
@@ -83,34 +107,26 @@ namespace portfolio.Controllers
                 }
             }
 
-            // Validate image URLs line by line
+            // Validate image URLs and local paths line by line
             for (int i = 0; i < imageUrls.Count; i++)
             {
-                if (!Regex.IsMatch(
-                        imageUrls[i],
-                        @"(?i)^https?://\S+$") ||
-                    !Uri.TryCreate(
-                        imageUrls[i],
-                        UriKind.Absolute,
-                        out var imageUri) ||
-                    (imageUri.Scheme != Uri.UriSchemeHttp &&
-                     imageUri.Scheme != Uri.UriSchemeHttps))
+                if (!IsValidImageLocation(imageUrls[i]))
                 {
                     ModelState.AddModelError(
                         nameof(project.ImageUrls),
-                        $"Image URL on line {i + 1} is invalid."
+                        $"Image URL or path on line {i + 1} is invalid."
                     );
                 }
             }
 
-            // Check duplicate URLs in submitted list
+            // Check duplicate images
             if (imageUrls.Distinct(
                     StringComparer.OrdinalIgnoreCase).Count()
                 != imageUrls.Count)
             {
                 ModelState.AddModelError(
                     nameof(project.ImageUrls),
-                    "Duplicate image URLs are not allowed."
+                    "Duplicate image URLs or paths are not allowed."
                 );
             }
 
@@ -135,7 +151,7 @@ namespace portfolio.Controllers
             {
                 ModelState.AddModelError(
                     nameof(project.ImageUrls),
-                    "One or more image URLs already exist for this project."
+                    "One or more image URLs or paths already exist for this project."
                 );
             }
             catch (PostgresException ex)
@@ -195,7 +211,7 @@ namespace portfolio.Controllers
             if (existingProject == null)
                 return NotFound();
 
-            // Validate video URL during editing
+            // Validate video URL
             if (!string.IsNullOrWhiteSpace(project.VideoUrl))
             {
                 if (!Uri.TryCreate(
@@ -245,7 +261,11 @@ namespace portfolio.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating project {ProjectId}.", id);
+                _logger.LogError(
+                    ex,
+                    "Error updating project {ProjectId}.",
+                    id
+                );
 
                 ModelState.AddModelError(
                     string.Empty,
@@ -283,7 +303,11 @@ namespace portfolio.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error deleting project {ProjectId}.", id);
+                _logger.LogError(
+                    ex,
+                    "Error deleting project {ProjectId}.",
+                    id
+                );
 
                 TempData["ErrorMessage"] =
                     "An unexpected error occurred while deleting the project.";
@@ -292,7 +316,7 @@ namespace portfolio.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // CREATE PROJECT IMAGE - EDITOR ONLY
+        // ADD PROJECT IMAGE - EDITOR ONLY
         [Authorize(Roles = "Editor")]
         public async Task<IActionResult> AddImage(long id)
         {
@@ -320,18 +344,13 @@ namespace portfolio.Controllers
                 return NotFound();
 
             if (!ModelState.IsValid ||
-                !Uri.TryCreate(
-                    image.ImageUrl,
-                    UriKind.Absolute,
-                    out var imageUri) ||
-                (imageUri.Scheme != Uri.UriSchemeHttp &&
-                 imageUri.Scheme != Uri.UriSchemeHttps))
+                !IsValidImageLocation(image.ImageUrl))
             {
                 if (ModelState.IsValid)
                 {
                     ModelState.AddModelError(
                         nameof(image.ImageUrl),
-                        "Please enter a valid HTTP or HTTPS image URL."
+                        "Please enter a valid HTTP/HTTPS image URL or a local path inside /images/."
                     );
                 }
 
@@ -353,7 +372,7 @@ namespace portfolio.Controllers
             {
                 ModelState.AddModelError(
                     nameof(image.ImageUrl),
-                    "This image URL has already been added to this project."
+                    "This image URL or path has already been added to this project."
                 );
             }
             catch (PostgresException ex)
@@ -369,12 +388,16 @@ namespace portfolio.Controllers
             {
                 ModelState.AddModelError(
                     nameof(image.ImageUrl),
-                    "The image URL does not meet the database requirements."
+                    "The image URL or path does not meet the database requirements."
                 );
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error adding image to project {ProjectId}.", image.ProjectId);
+                _logger.LogError(
+                    ex,
+                    "Error adding image to project {ProjectId}.",
+                    image.ProjectId
+                );
 
                 ModelState.AddModelError(
                     string.Empty,
@@ -420,18 +443,11 @@ namespace portfolio.Controllers
             if (!oldImageExists)
                 return NotFound();
 
-            if (string.IsNullOrWhiteSpace(newImageUrl) ||
-                !Regex.IsMatch(newImageUrl, @"(?i)^https?://\S+$") ||
-                !Uri.TryCreate(
-                    newImageUrl,
-                    UriKind.Absolute,
-                    out var uri) ||
-                (uri.Scheme != Uri.UriSchemeHttp &&
-                 uri.Scheme != Uri.UriSchemeHttps))
+            if (!IsValidImageLocation(newImageUrl))
             {
                 ModelState.AddModelError(
                     "newImageUrl",
-                    "Please enter a valid HTTP or HTTPS image URL."
+                    "Please enter a valid HTTP/HTTPS image URL or a local path inside /images/."
                 );
 
                 return View(new ProjectImage
@@ -459,7 +475,7 @@ namespace portfolio.Controllers
             {
                 ModelState.AddModelError(
                     "newImageUrl",
-                    "This image URL already exists for this project."
+                    "This image URL or path already exists for this project."
                 );
             }
             catch (PostgresException ex)
@@ -475,12 +491,16 @@ namespace portfolio.Controllers
             {
                 ModelState.AddModelError(
                     "newImageUrl",
-                    "The image URL does not meet the database requirements."
+                    "The image URL or path does not meet the database requirements."
                 );
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating image for project {ProjectId}.", projectId);
+                _logger.LogError(
+                    ex,
+                    "Error updating image for project {ProjectId}.",
+                    projectId
+                );
 
                 ModelState.AddModelError(
                     string.Empty,
